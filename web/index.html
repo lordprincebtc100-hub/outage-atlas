@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>OutageAtlas</title
+  ><link rel="stylesheet" href="style.css" />
+  <script type="module" src="app.js"></script>
+  <main>
+    <header>
+      <strong>◩　OutageAtlas</strong><small>●　Local processing</small>
+    </header>
+    <h1>Calculate downtime without double counting concurrent incidents.</h1>
+    <article>
+      <form autocomplete="off">
+        <label for="data"
+          >Pairs of start and exclusive end timestamps in milliseconds</label
+        >
+        <p>Paste a JSON array · up to 1 million entries</p>
+        <textarea
+          id="data"
+          required
+          maxlength="32000000"
+          spellcheck="false"
+          placeholder="[[10,25],[18,30],[40,55]]"
+        ></textarea>
+        <label hidden
+          ><input
+            type="number"
+            id="parameter"
+            value="1"
+            min="1"
+            max="2147483647"
+            required
+        /></label>
+        <button>Analyze →</button> <button type="reset">Clear</button>
+      </form>
+      <section>
+        <h2>Report</h2>
+        <output role="status">Waiting for input</output>
+        <dl></dl>
+        <a download="outage-atlas.json" hidden>Download JSON ↓</a>
+      </section>
+    </article>
+    <details>
+      <summary>Method · Frontier merge</summary>
+      <p>
+        Order intervals by start. A start beyond the current frontier creates a
+        separate episode. Otherwise only the uncovered suffix adds time.
+        Touching incidents form one continuous episode. Since all intervals
+        share a clock, the union cannot exceed the maximum endpoint. O(n log n)
+        time and O(n) space. This measures any-service impact and assumes each
+        incident is fully user-visible.
+      </p>
+    </details>
+  </main>
+</html>
