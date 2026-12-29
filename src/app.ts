@@ -2,6 +2,9 @@ import type { Reply, RequestData } from "./worker.js";
 const form = document.querySelector("form")!,
   input = document.querySelector("textarea")!,
   parameter = document.querySelector<HTMLInputElement>("#parameter")!,
+  windowStart = document.querySelector<HTMLInputElement>("#window-start")!,
+  windowEnd = document.querySelector<HTMLInputElement>("#window-end")!,
+  availabilityTarget = document.querySelector<HTMLInputElement>("#target")!,
   status = document.querySelector("output")!,
   results = document.querySelector("dl")!,
   download = document.querySelector<HTMLAnchorElement>("a")!;
@@ -62,10 +65,15 @@ form.onsubmit = (e) => {
       );
       download.hidden = false;
     };
-    worker.postMessage({
-      text: input.value,
-      parameter: parameter.valueAsNumber,
-    } satisfies RequestData);
+    const request: RequestData = { text: input.value, parameter: parameter.valueAsNumber };
+    if (windowStart.value || windowEnd.value) {
+      request.window = {
+        startMs: windowStart.valueAsNumber,
+        endMs: windowEnd.valueAsNumber,
+        targetAvailabilityPercent: availabilityTarget.value,
+      };
+    }
+    worker.postMessage(request);
   } catch {
     clear();
     status.textContent =

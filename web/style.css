@@ -148,3 +148,21 @@ button {
     gap: 8px;
   }
 }
+
+fieldset {
+  min-width: 0;
+  border: 1px solid #aebbbc;
+  border-radius: 9px;
+  margin: 16px 0 0;
+  padding: 12px;
+}
+legend {
+  font-weight: 600;
+  max-width: 100%;
+}
+dl {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+dt, dd {
+  overflow-wrap: anywhere;
+}
