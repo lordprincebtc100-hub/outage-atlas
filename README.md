@@ -95,3 +95,7 @@ Run `npm run build` and publish only `dist/` on an HTTPS static host with JavaSc
 ## Release and privacy
 
 Check affected populations before treating combined intervals as downtime for every customer. See the [deployment, data handling and recovery checklist](RELEASE.md).
+
+## Operational report
+
+Merged intervals counts records absorbed when overlapping or touching outages are combined. Mean episode duration divides total downtime by distinct episodes. A service availability percentage also needs a monitoring period. The browser JSON export includes the observation count. The existing run and analyze functions retain their original result shape.

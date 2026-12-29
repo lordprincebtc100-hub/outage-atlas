@@ -52,7 +52,11 @@ test("worker integration", async () => {
     let result;
     globalThis.postMessage = (x) => (result = x);
     self.onmessage({ data: { text, parameter: 1 } });
-    if (text.length > 2) assert.deepEqual(result.report, reference(sample));
+    if (text.length > 2) {
+      assert.equal(result.report.observations, sample.length);
+      for (const [field, value] of Object.entries(reference(sample)))
+        assert.equal(result.report[field], value);
+    }
     else assert.ok(result.error);
   }
 });
@@ -121,4 +125,11 @@ test("reject decimal and exponent coercion", () => {
 
 test("Overlapping incidents", () => {
   assert.deepEqual(analyze([[0, 100], [20, 40], [90, 110]]), { downtimeMs: 110, episodes: 1, longestMs: 110 });
+});
+
+test("operational report includes the decision context", async () => {
+  const { operationalReport } = await import("../dist/engine.js");
+  const report = operationalReport("[[0,10],[3,12],[15,19]]", 1);
+  assert.equal(report.meanEpisodeMs, 8);
+  assert.throws(() => operationalReport("[1e-400]", 1));
 });
