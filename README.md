@@ -24,6 +24,12 @@ Choose **Download JSON** to save a copy of the results as a text file, or **Clea
 
 ---
 
+## Overlapping incidents
+
+A 20–40 ms incident sits inside a 0–100 ms outage. Extending the outage to 110 ms gives one episode lasting 110 ms. Adding the incident durations would overstate downtime.
+
+[Calculation](src/engine.ts) · [Regression test](tests/check.mjs) · [Related work: Response Time Checker](https://github.com/lordprincebtc100-hub/tail-gauge) · [Portfolio](https://github.com/lordprincebtc100-hub/data-analysis-portfolio)
+
 ## Developer quickstart
 
 Install Node.js 24 and run from the repository root.

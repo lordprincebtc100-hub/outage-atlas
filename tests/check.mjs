@@ -118,3 +118,7 @@ test("reject decimal and exponent coercion", () => {
   for (const s of ["[1e-400]", "[9007199254740990.1]"])
     assert.throws(() => run(s), /whole numbers/);
 });
+
+test("Overlapping incidents", () => {
+  assert.deepEqual(analyze([[0, 100], [20, 40], [90, 110]]), { downtimeMs: 110, episodes: 1, longestMs: 110 });
+});
