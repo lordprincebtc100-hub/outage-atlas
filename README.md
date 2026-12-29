@@ -85,3 +85,7 @@ v24.22.3 linux x64 INTEL(R) XEON(R) PLATINUM 8573C
 ## Deployment and maintenance
 
 Run `npm run build` and publish only `dist/` on an HTTPS static host with JavaScript MIME types and module workers enabled. [Live application](https://lordprincebtc100-hub.github.io/outage-atlas/). GitHub Pages publishes the root of main on push. Run `npm test` and commit the refreshed root HTML, JavaScript and CSS alongside source changes. CI checks those files on three operating systems. Branch publishing runs independently of CI. The manual deploy job is for installations configured with GitHub Actions as the Pages source. See [architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [MIT license](LICENSE).
+
+## Release and privacy
+
+Check affected populations before treating combined intervals as downtime for every customer. See the [deployment, data handling and recovery checklist](RELEASE.md).

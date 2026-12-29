@@ -7,10 +7,15 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
   />
+  <meta name="referrer" content="no-referrer" />
   <title>Downtime Calculator</title
   ><link rel="stylesheet" href="style.css" />
   <script type="module" src="app.js"></script>
   <main>
+    <p id="boot" role="status">
+      Loading the calculator. If this message stays visible, enable JavaScript
+      and reload the page.
+    </p>
     <header>
       <strong>◩　Downtime Calculator</strong><small>●　Local processing</small>
     </header>
@@ -84,5 +89,10 @@
         incident is fully user-visible.
       </p>
     </details>
+    <footer>
+      Data is processed in this tab. Use whole numbers and avoid personal
+      identifiers. Downloads stay on your device. Verify results before making
+      decisions.
+    </footer>
   </main>
 </html>
