@@ -133,3 +133,68 @@ test("operational report includes the decision context", async () => {
   assert.equal(report.meanEpisodeMs, 8);
   assert.throws(() => operationalReport("[1e-400]", 1));
 });
+
+test("availability window clips overlaps and computes the error budget", async () => {
+  const { availabilityReport } = await import("../dist/engine.js");
+  const window = { startMs: 100, endMs: 1100, targetAvailabilityPercent: "99" };
+  const report = availabilityReport("[[0,102],[101,104],[1097,1110],[900,902],[1100,1110]]", window);
+  assert.equal(report.downtimeMs, 9);
+  assert.equal(report.episodes, 3);
+  assert.equal(report.longestMs, 4);
+  assert.equal(report.inWindowObservations, 4);
+  assert.equal(report.outOfWindowObservations, 1);
+  assert.equal(report.allowedDowntimeMs, 10);
+  assert.equal(report.remainingBudgetMs, 1);
+  assert.equal(report.excessDowntimeMs, 0);
+  assert.equal(report.availabilityPercent, 99.1);
+  const missed = availabilityReport("[[100,111]]", window);
+  assert.equal(missed.excessDowntimeMs, 1);
+  assert.equal(missed.remainingBudgetMs, 0);
+});
+
+test("windowed zero incidents and exact boundaries; unwindowed API stays strict", async () => {
+  const { availabilityReport } = await import("../dist/engine.js");
+  const w = { startMs: 10, endMs: 1010, targetAvailabilityPercent: "99.99" };
+  for (const text of ["[]", "[[0,10],[1010,1100]]"]) {
+    const r = availabilityReport(text, w);
+    assert.equal(r.downtimeMs, 0);
+    assert.equal(r.episodes, 0);
+    assert.equal(r.meanEpisodeMs, 0);
+    assert.equal(r.availabilityPercent, 100);
+    assert.equal(r.allowedDowntimeMs, 0);
+  }
+  const full = availabilityReport("[[0,2000]]", w);
+  assert.equal(full.uptimeMs, 0);
+  assert.equal(full.excessDowntimeMs, 1000);
+  const strict = availabilityReport("[[10,11]]", { ...w, targetAvailabilityPercent: "100" });
+  assert.equal(strict.excessDowntimeMs, 1);
+  assert.throws(() => run("[]"));
+});
+
+test("availability validation and exact large integer budget", async () => {
+  const { availabilityReport } = await import("../dist/engine.js");
+  const w = { startMs: 0, endMs: Number.MAX_SAFE_INTEGER, targetAvailabilityPercent: "99.99" };
+  const budget = Number(BigInt(w.endMs) / 10000n);
+  assert.equal(availabilityReport("[]", w).allowedDowntimeMs, budget);
+  assert.equal(availabilityReport(JSON.stringify([[0,budget+1]]),w).excessDowntimeMs,1);
+  for (const x of [-1, 0, 1.2, Infinity, Number.MAX_SAFE_INTEGER+1])
+    assert.throws(() => availabilityReport("[]", { ...w, endMs: x }));
+  for (const x of ["100.01", "1e2", "99.999", "", "-1"])
+    assert.throws(() => availabilityReport("[]", { ...w, targetAvailabilityPercent: x }));
+  assert.throws(() => availabilityReport("[[0,1],[10,10]]",w));
+});
+
+test("windowed worker message returns a numeric export and catches invalid windows", async () => {
+  globalThis.self = globalThis;
+  const { handle } = await import("../dist/worker.js");
+  const result = handle({
+    text: "[[0,20],[90,105]]", parameter: 1,
+    window: { startMs: 10, endMs: 100, targetAvailabilityPercent: "90" },
+  });
+  assert.equal(result.report.downtimeMs, 20);
+  assert.equal(result.report.allowedDowntimeMs, 9);
+  assert.equal(result.report.excessDowntimeMs, 11);
+  assert.ok(handle({
+    text: "[]", parameter: 1, window: { startMs: 10, endMs: 10, targetAvailabilityPercent: "90" },
+  }).error);
+});

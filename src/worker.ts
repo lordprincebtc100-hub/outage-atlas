@@ -1,9 +1,10 @@
-import { operationalReport } from "./engine.js";
-export type RequestData = { text: string; parameter: number };
-export type Reply = { report: ReturnType<typeof operationalReport> } | { error: string };
-export function handle({ text, parameter }: RequestData): Reply {
+import { availabilityReport, operationalReport } from "./engine.js";
+import type { ReportingWindow } from "./engine.js";
+export type RequestData = { text: string; parameter: number; window?: ReportingWindow };
+export type Reply = { report: ReturnType<typeof operationalReport> | ReturnType<typeof availabilityReport> } | { error: string };
+export function handle({ text, parameter, window }: RequestData): Reply {
   try {
-    return { report: operationalReport(text, parameter) };
+    return { report: window === undefined ? operationalReport(text, parameter) : availabilityReport(text, window) };
   } catch (e) {
     return {
       error:

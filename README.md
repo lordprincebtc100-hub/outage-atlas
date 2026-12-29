@@ -98,4 +98,9 @@ Check affected populations before treating combined intervals as downtime for ev
 
 ## Operational report
 
-Merged intervals counts records absorbed when overlapping or touching outages are combined. Mean episode duration divides total downtime by distinct episodes. A service availability percentage also needs a monitoring period. The browser JSON export includes the observation count. The existing run and analyze functions retain their original result shape.
+Merged intervals counts records absorbed when overlapping or touching outages are combined. Mean episode duration divides total downtime by distinct episodes. A service availability percentage needs an explicit monitoring period.
+
+### Optional retrospective availability objective (SLO)
+For a complete, fixed monitoring window, enter its start and exclusive end millisecond timestamps and an availability objective from 0 to 100% (up to two decimal places). Leave both window fields blank for the original report. Example: enter `[[0,15],[12,25],[90,105]]`, window 10–100 ms, and target 90%. Known downtime is 25 ms, the maximum permitted whole-millisecond downtime is 9 ms, and the excess is 16 ms. The JSON export records the monitoring boundaries, uptime, availability, target, observations inside/outside the window, and remaining/excess downtime budget. Empty `[]` is accepted **only in windowed mode**, and means zero recorded outages, not independent uptime evidence. Use complete monitoring records for one service; include incidents crossing both boundaries and planned outages unless your separately agreed objective excludes them. No contractual SLA, live monitoring, alerting, or data completeness guarantee is implied.
+
+For Node callers, the additional API `availabilityReport(text, { startMs, endMs, targetAvailabilityPercent: "99.9" })` validates every input interval, clips it to the window, and computes the exact whole-millisecond budget using integer basis points and bigint arithmetic. Original `run` and `analyze` stay unchanged. The browser JSON export includes the observation count. The existing run and analyze functions retain their original result shape.

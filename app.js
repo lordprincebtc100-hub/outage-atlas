@@ -1,4 +1,4 @@
-const form = document.querySelector("form"), input = document.querySelector("textarea"), parameter = document.querySelector("#parameter"), status = document.querySelector("output"), results = document.querySelector("dl"), download = document.querySelector("a");
+const form = document.querySelector("form"), input = document.querySelector("textarea"), parameter = document.querySelector("#parameter"), windowStart = document.querySelector("#window-start"), windowEnd = document.querySelector("#window-end"), availabilityTarget = document.querySelector("#target"), status = document.querySelector("output"), results = document.querySelector("dl"), download = document.querySelector("a");
 document.querySelector("#boot")?.remove();
 let worker;
 let timer;
@@ -56,10 +56,15 @@ form.onsubmit = (e) => {
             }));
             download.hidden = false;
         };
-        worker.postMessage({
-            text: input.value,
-            parameter: parameter.valueAsNumber,
-        });
+        const request = { text: input.value, parameter: parameter.valueAsNumber };
+        if (windowStart.value || windowEnd.value) {
+            request.window = {
+                startMs: windowStart.valueAsNumber,
+                endMs: windowEnd.valueAsNumber,
+                targetAvailabilityPercent: availabilityTarget.value,
+            };
+        }
+        worker.postMessage(request);
     }
     catch {
         clear();

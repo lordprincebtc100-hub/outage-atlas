@@ -33,6 +33,29 @@ def check(browser, directory):
                 page.click("a[download]")
             report = json.loads(dl.value.path().read_text())
             assert len(report) == page.locator("dd").count()
+            if page.locator("#window-start").count():
+                page.fill("textarea", "[[0,15],[12,25],[90,105]]")
+                page.fill("#window-start", "10")
+                page.fill("#window-end", "100")
+                page.fill("#target", "90")
+                page.click("button:first-of-type")
+                with page.expect_download() as dl:
+                    page.click("a[download]")
+                report = json.loads(dl.value.path().read_text())
+                assert report["downtimeMs"] == 25
+                assert report["allowedDowntimeMs"] == 9
+                assert report["excessDowntimeMs"] == 16
+                assert report["inWindowObservations"] == 3
+                assert len(report) == page.locator("dd").count()
+                page.click("button[type=reset]")
+                assert not page.is_visible("a[download]")
+                page.fill("textarea", "[]")
+                page.fill("#window-start", "10")
+                page.fill("#window-end", "100")
+                page.click("button:first-of-type")
+                with page.expect_download() as dl:
+                    page.click("a[download]")
+                assert json.loads(dl.value.path().read_text())["availabilityPercent"] == 100
         else:
             page.click(".primary")
             assert page.inner_text("[role=alert]")

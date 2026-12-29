@@ -69,13 +69,23 @@
             max="2147483647"
             required
         /></label>
+        <fieldset>
+          <legend>Optional monitoring window and availability objective</legend>
+          <p>Leave both window fields blank for the original downtime report. For an availability assessment, enter start and exclusive end on the same millisecond clock as the outage list. Use [] only when complete coverage confirms zero outages.</p>
+          <label for="window-start">Window start (ms)</label>
+          <input type="number" id="window-start" min="0" max="9007199254740991" step="1" placeholder="0" />
+          <label for="window-end">Window end (ms, exclusive)</label>
+          <input type="number" id="window-end" min="1" max="9007199254740991" step="1" placeholder="86400000" />
+          <label for="target">Availability objective (%)</label>
+          <input type="number" id="target" min="0" max="100" step="0.01" value="99.9" />
+        </fieldset>
         <button>Analyze →</button> <button type="reset">Clear</button>
       </form>
       <section>
         <h2>Report</h2>
         <output role="status">Waiting for input</output>
         <dl></dl>
-        <p>Merged intervals counts records absorbed when overlapping or touching outages are combined. Mean episode duration divides total downtime by distinct episodes. A service availability percentage also needs a monitoring period.</p>
+        <p>Merged intervals counts records absorbed when overlapping or touching outages are combined. Mean episode duration divides total downtime by distinct episodes. Enter an optional explicit monitoring window for availability and remaining or excess downtime budget. Outages crossing its boundaries are clipped. Availability assumes complete monitoring and full unavailability during each reported outage; missing telemetry is not proven uptime. A positive excess downtime budget indicates a missed objective, not contractual SLA compliance.</p>
         <a download="downtime-calculator.json" hidden>Download JSON ↓</a>
       </section>
     </article>

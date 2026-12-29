@@ -1,7 +1,7 @@
-import { operationalReport } from "./engine.js";
-export function handle({ text, parameter }) {
+import { availabilityReport, operationalReport } from "./engine.js";
+export function handle({ text, parameter, window }) {
     try {
-        return { report: operationalReport(text, parameter) };
+        return { report: window === undefined ? operationalReport(text, parameter) : availabilityReport(text, window) };
     }
     catch (e) {
         return {
