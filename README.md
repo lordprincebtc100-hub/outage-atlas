@@ -1,8 +1,30 @@
-# OutageAtlas
+# Downtime Calculator
 
-Calculate downtime without double counting concurrent incidents. This local web application and strict TypeScript library use frontier merge. The browser processes each batch in a dedicated worker. No server, API credentials or runtime packages are required.
+[Open the calculator](https://lordprincebtc100-hub.github.io/outage-atlas/) · [Technical design](docs/ARCHITECTURE.md)
 
-## Quickstart
+## How long was the service down?
+
+Imagine a shop that cannot take orders when either its website or its payment system fails. If both fail at once, adding the two outage lengths counts some minutes twice.
+
+## How it works
+
+Enter each outage as a pair of times in milliseconds, with the start first and the finish second. The calculator puts them in order, joins periods that overlap or touch, then adds the lengths of the joined periods.
+
+## Try it in your browser
+
+1. Copy `[[0,900000],[600000,1200000],[1800000,2100000]]` into the box, including the square brackets.
+2. The three outages cover minutes 0–15, 10–20 and 30–35.
+3. Select **Analyze**. Your browser does the calculation on your device.
+
+**Reading the report** — Downtime Ms is 1,500,000 (25 minutes). Episodes is 2 because the first two outages join into one. Longest Ms is 1,200,000 (20 minutes). Adding all three separately would give 30 minutes.
+
+Only combine outages that affect the service you are measuring. The calculation assumes the service was unavailable throughout each period.
+
+Choose **Download JSON** to save a copy of the results as a text file, or **Clear** to start again.
+
+---
+
+## Developer quickstart
 
 Install Node.js 24 and run from the repository root.
 

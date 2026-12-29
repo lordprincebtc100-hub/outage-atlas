@@ -7,20 +7,47 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
   />
-  <title>OutageAtlas</title
+  <title>Downtime Calculator</title
   ><link rel="stylesheet" href="style.css" />
   <script type="module" src="app.js"></script>
   <main>
     <header>
-      <strong>◩　OutageAtlas</strong><small>●　Local processing</small>
+      <strong>◩　Downtime Calculator</strong><small>●　Local processing</small>
     </header>
-    <h1>Calculate downtime without double counting concurrent incidents.</h1>
+    <h1>How long was the service down?</h1>
+    <p>
+      Imagine a shop that cannot take orders when either its website or its
+      payment system fails. If both fail at once, adding the two outage lengths
+      counts some minutes twice.
+    </p>
+    <details>
+      <summary>How it works and an example</summary>
+      <p>
+        Enter each outage as a pair of times in milliseconds, with the start
+        first and the finish second. The calculator puts them in order, joins
+        periods that overlap or touch, then adds the lengths of the joined
+        periods.
+      </p>
+      <code> [[0,900000],[600000,1200000],[1800000,2100000]] </code>
+      <p>
+        The three outages cover minutes 0–15, 10–20 and 30–35. Select Analyze.
+      </p>
+      <p>
+        Downtime Ms is 1,500,000 (25 minutes). Episodes is 2 because the first
+        two outages join into one. Longest Ms is 1,200,000 (20 minutes). Adding
+        all three separately would give 30 minutes.
+      </p>
+      <p>
+        Only combine outages that affect the service you are measuring. The
+        calculation assumes the service was unavailable throughout each period.
+      </p>
+    </details>
     <article>
       <form autocomplete="off">
         <label for="data"
           >Pairs of start and exclusive end timestamps in milliseconds</label
         >
-        <p>Paste a JSON array · up to 1 million entries</p>
+        <p>Paste a list like the example below, including the brackets.</p>
         <textarea
           id="data"
           required
@@ -43,7 +70,7 @@
         <h2>Report</h2>
         <output role="status">Waiting for input</output>
         <dl></dl>
-        <a download="outage-atlas.json" hidden>Download JSON ↓</a>
+        <a download="downtime-calculator.json" hidden>Download JSON ↓</a>
       </section>
     </article>
     <details>

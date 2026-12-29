@@ -1,4 +1,4 @@
-# Contributing to OutageAtlas
+# Contributing to Downtime Calculator
 
 Use Node 24 and npm ci. Work on a topic branch. Start with a failing case in tests/check.mjs and include the smallest input that demonstrates the issue. Preserve the interval contract and document breaking changes.
 

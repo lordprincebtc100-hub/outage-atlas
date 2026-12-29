@@ -1,4 +1,4 @@
-# OutageAtlas architecture
+# Downtime Calculator architecture
 
 ## Decision and invariant
 
